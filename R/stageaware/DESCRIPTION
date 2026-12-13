@@ -14,3 +14,4 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Imports: stats, utils
 Suggests: testthat
+RoxygenNote: 7.3.1

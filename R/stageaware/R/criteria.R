@@ -21,6 +21,7 @@ z_matrix <- function(X) {
 }
 
 #' Full model matrix [1, z(x)]
+#' @param X n x k matrix of coded settings in [-1, 1].
 #' @export
 f_matrix <- function(X) {
   Z <- z_matrix(X)
@@ -28,6 +29,7 @@ f_matrix <- function(X) {
 }
 
 #' Exact moments of [1, z(x)] under the uniform measure on [-1, 1]^k
+#' @param k number of factors.
 #' @return list(mu, V, Omega) as in eq. (2).
 #' @export
 cube_moments <- function(k) {
@@ -87,6 +89,8 @@ as_X2 <- function(P, X2) {
 }
 
 #' Pooled within-stage scatter S = S1 + S2 (eq. 3)
+#' @param P a followup_problem.
+#' @param X2 n2 x k matrix of follow-up settings in coded units.
 #' @export
 S_within <- function(P, X2) {
   X2 <- as_X2(P, X2)
@@ -95,6 +99,7 @@ S_within <- function(P, X2) {
 }
 
 #' Information for beta after profiling the stage shift, M_a
+#' @inheritParams S_within
 #' @export
 M_adjusted <- function(P, X2) {
   X2 <- as_X2(P, X2); M <- crossprod(P$F1)
@@ -103,6 +108,7 @@ M_adjusted <- function(P, X2) {
 }
 
 #' Unblocked information M_u = F'F
+#' @inheritParams S_within
 #' @export
 M_unblocked <- function(P, X2) {
   X2 <- as_X2(P, X2); M <- crossprod(P$F1)
@@ -111,6 +117,7 @@ M_unblocked <- function(P, X2) {
 }
 
 #' Excess integrated variance Psi = tr(S^-1 Q) (Proposition 1)
+#' @inheritParams S_within
 #' @export
 psi <- function(P, X2) {
   Si <- spd_inverse(S_within(P, X2))
@@ -118,6 +125,7 @@ psi <- function(P, X2) {
 }
 
 #' Integrated pairwise-difference variance C = 2 tr(S^-1 V) (eq. 6)
+#' @inheritParams S_within
 #' @export
 contrast_C <- function(P, X2) {
   Si <- spd_inverse(S_within(P, X2))
@@ -125,6 +133,7 @@ contrast_C <- function(P, X2) {
 }
 
 #' Unblocked I-criterion I_u = tr(M_u^-1 Omega)
+#' @inheritParams S_within
 #' @export
 unblocked_I <- function(P, X2) {
   Mi <- spd_inverse(M_unblocked(P, X2))
@@ -132,6 +141,7 @@ unblocked_I <- function(P, X2) {
 }
 
 #' Stage-confounding index h (eq. 7)
+#' @inheritParams S_within
 #' @export
 confounding_index <- function(P, X2) {
   X2 <- as_X2(P, X2)
@@ -143,6 +153,7 @@ confounding_index <- function(P, X2) {
 }
 
 #' Pooled contrast criterion C_u = 2 tr(S_pool^-1 V)
+#' @inheritParams S_within
 #' @export
 pooled_C <- function(P, X2) {
   X2 <- as_X2(P, X2)
@@ -151,6 +162,7 @@ pooled_C <- function(P, X2) {
 }
 
 #' Directional leverage and the gap C - C_u of identity (10)
+#' @inheritParams S_within
 #' @export
 pooled_diagnostics <- function(P, X2) {
   X2 <- as_X2(P, X2); n2 <- nrow(X2)
@@ -165,6 +177,7 @@ pooled_diagnostics <- function(P, X2) {
 }
 
 #' All criteria and diagnostics for a follow-up design
+#' @inheritParams S_within
 #' @export
 design_summary <- function(P, X2) {
   X2 <- as_X2(P, X2); n2 <- nrow(X2)
@@ -177,10 +190,13 @@ design_summary <- function(P, X2) {
 }
 
 #' Minimum number of follow-up runs that can restore full rank (Theorem 1)
+#' @param P a followup_problem.
 #' @export
 minimum_followup_runs <- function(P) if (P$q == 0L) 0L else P$q + 1L
 
 #' Analytic lower bound of Proposition 5
+#' @param P a followup_problem.
+#' @param n2 number of follow-up runs.
 #' @export
 trace_bound <- function(P, n2) {
   ev <- pmax(eigen(P$Q, symmetric = TRUE, only.values = TRUE)$values, 0)
